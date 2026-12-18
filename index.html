@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CogniNeev — Student Screening Portal</title>
-  <meta name="description" content="CogniNeev is a minimal, desktop-first screening application for middle school students and school counselors." />
+  <title>CogniNeev — School Screening Portal</title>
+  <meta name="description" content="CogniNeev lets schools register, generate student access passwords, administer timed screenings, and review student reports in a counselor directory." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111111'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='700' font-size='14'%3ECN%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <div class="app-shell">
@@ -38,52 +38,141 @@
     <!-- Main Content -->
     <main class="main-content" id="main-content">
 
-      <!-- ==================== HOME SECTION ==================== -->
+      <!-- ==================== HOME SECTION: REGISTER YOUR SCHOOL ==================== -->
       <section class="view-section is-active" id="view-home" aria-labelledby="home-heading">
         <div class="container">
           <div class="home-hero">
             <div class="hero-copy">
-              <p class="eyebrow">CogniNeev</p>
-              <h1 id="home-heading">Early learning screening built for schools.</h1>
+              <p class="eyebrow">CogniNeev for Schools</p>
+              <h1 id="home-heading">Register your school to get started.</h1>
               <p class="hero-lead">
-                Students sign in with their school credentials to complete their screening, and every submitted report is sent directly to their school counselor.
+                Create a unique School ID, receive your Counselor Password, and download a ready-to-share spreadsheet of Student Passwords. When students complete their test, their name and report are attached automatically to their password in your counselor directory.
               </p>
+
+              <ol class="how-steps">
+                <li>
+                  <span class="how-num">01</span>
+                  <div>
+                    <strong>Register your school</strong>
+                    <p>Enter your school name and how many student passwords you need.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="how-num">02</span>
+                  <div>
+                    <strong>Download &amp; distribute passwords</strong>
+                    <p>Export the Excel-compatible sheet and hand out one password per student.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="how-num">03</span>
+                  <div>
+                    <strong>Review reports in Counselor Portal</strong>
+                    <p>Track unused passwords and search completed students by name or class.</p>
+                  </div>
+                </li>
+              </ol>
+
               <div class="hero-actions">
-                <button type="button" class="btn btn-primary" id="hero-start-test-btn" data-nav="student">
-                  Start Test
-                  <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+                <button type="button" class="btn btn-secondary" id="hero-student-btn" data-nav="student">
+                  Student Portal &rarr;
                 </button>
                 <button type="button" class="btn btn-secondary" id="hero-counselor-btn" data-nav="counselor">
-                  Counselor Portal
+                  Counselor Portal &rarr;
                 </button>
               </div>
             </div>
 
-            <!-- Minimal Role Entry Panel -->
-            <div class="role-cards">
-              <article class="role-card role-card--student">
-                <div class="role-card-header">
-                  <span class="role-index">01</span>
-                  <span class="role-tag">Five Parts</span>
+            <!-- Right Panel: Register School Form / Generated Credentials -->
+            <div class="register-panel minimal-card">
+              <!-- State A: Registration Form -->
+              <div class="reg-stage is-active" id="reg-form-stage">
+                <div class="reg-header">
+                  <h2>Register Your School</h2>
+                  <p>Generate your School ID, Counselor Password, and Student Passwords.</p>
                 </div>
-                <h2>Student Portal</h2>
-                <p>Enter your School ID and personal Student Password to begin your test.</p>
-                <button type="button" class="role-link" id="card-go-student" data-nav="student">
-                  Go to Student Login <span aria-hidden="true">&rarr;</span>
-                </button>
-              </article>
 
-              <article class="role-card role-card--counselor">
-                <div class="role-card-header">
-                  <span class="role-index">02</span>
-                  <span class="role-tag">School Access</span>
+                <form id="school-register-form" class="auth-form-inline" novalidate>
+                  <div class="field-group">
+                    <label for="reg-school-name">School Name</label>
+                    <input
+                      type="text"
+                      id="reg-school-name"
+                      name="schoolName"
+                      placeholder="Enter school name"
+                      autocomplete="organization"
+                      required
+                    />
+                  </div>
+
+                  <div class="field-group">
+                    <label for="reg-student-count">Number of Student Passwords</label>
+                    <input
+                      type="number"
+                      id="reg-student-count"
+                      name="studentCount"
+                      min="1"
+                      max="500"
+                      value="10"
+                      required
+                    />
+                  </div>
+
+                  <p class="form-error" id="reg-error" role="alert" aria-live="polite"></p>
+
+                  <button type="submit" class="btn btn-primary btn-full" id="reg-submit-btn">
+                    Register School &amp; Generate IDs
+                  </button>
+                </form>
+              </div>
+
+              <!-- State B: Registration Success & Export -->
+              <div class="reg-stage" id="reg-success-stage">
+                <div class="reg-header">
+                  <span class="status-pill status-pill--done">School Registered</span>
+                  <h2 id="reg-result-school-name">School Registered</h2>
+                  <p>Save your School ID and Counselor Password below, then download the student passwords sheet.</p>
                 </div>
-                <h2>Counselor Portal</h2>
-                <p>Sign in with your school credentials to search students, filter by class, and open reports.</p>
-                <button type="button" class="role-link" id="card-go-counselor" data-nav="counselor">
-                  Go to Counselor Login <span aria-hidden="true">&rarr;</span>
-                </button>
-              </article>
+
+                <div class="credential-list">
+                  <div class="credential-row">
+                    <div>
+                      <span class="credential-label">School ID</span>
+                      <code class="credential-value" id="reg-result-school-id">&mdash;</code>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-xs" id="copy-school-id-btn">Copy</button>
+                  </div>
+
+                  <div class="credential-row">
+                    <div>
+                      <span class="credential-label">Counselor Password</span>
+                      <code class="credential-value" id="reg-result-counselor-pw">&mdash;</code>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-xs" id="copy-counselor-pw-btn">Copy</button>
+                  </div>
+
+                  <div class="credential-row">
+                    <div>
+                      <span class="credential-label">Student Passwords Generated</span>
+                      <strong class="credential-count" id="reg-result-count">0 passwords</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="reg-actions">
+                  <button type="button" class="btn btn-primary btn-full" id="reg-download-csv-btn">
+                    Download Student Passwords (Excel / CSV)
+                  </button>
+                  <div class="reg-secondary-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" id="reg-go-counselor-btn" data-nav="counselor">
+                      Open Counselor Portal
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="reg-another-btn">
+                      Register Another
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -100,21 +189,21 @@
                 <span class="brutal-badge">STUDENT PORTAL</span>
                 <h1 id="student-heading" class="brutal-title">Ready to start your test?</h1>
                 <p class="brutal-lead">
-                  Enter your School ID and personal Student Password to begin. Once you submit, your report will go directly to your school counselor.
+                  Enter your name, class, School ID, and the personal password given to you by your school.
                 </p>
 
                 <div class="brutal-checklist">
                   <div class="brutal-check-item">
                     <span class="brutal-dot dot-yellow" aria-hidden="true">1</span>
-                    <span>Five parts in one timed session</span>
+                    <span>Enter your details and School ID</span>
                   </div>
                   <div class="brutal-check-item">
                     <span class="brutal-dot dot-mint" aria-hidden="true">2</span>
-                    <span>Designed for laptop and desktop</span>
+                    <span>Use the Student Password provided by your school</span>
                   </div>
                   <div class="brutal-check-item">
                     <span class="brutal-dot dot-sky" aria-hidden="true">3</span>
-                    <span>Report is sent to your counselor after submission</span>
+                    <span>Your report is sent directly to your school counselor</span>
                   </div>
                 </div>
               </div>
@@ -122,20 +211,45 @@
               <div class="brutal-card brutal-login-card">
                 <div class="brutal-card-top">
                   <h2>Start Test</h2>
-                  <span class="brutal-pill">Five Parts</span>
                 </div>
 
                 <form id="student-login-form" class="brutal-form" novalidate>
                   <div class="brutal-field">
-                    <label for="student-school-id">School ID</label>
+                    <label for="student-name">Student Name</label>
                     <input
                       type="text"
-                      id="student-school-id"
-                      name="schoolId"
-                      placeholder="Enter School ID"
-                      autocomplete="organization"
+                      id="student-name"
+                      name="studentName"
+                      placeholder="Enter your full name"
+                      autocomplete="name"
                       required
                     />
+                  </div>
+
+                  <div class="brutal-field-row">
+                    <div class="brutal-field">
+                      <label for="student-class">Class</label>
+                      <select id="student-class" name="studentClass" required>
+                        <option value="">Select class</option>
+                        <option value="Class 5">Class 5</option>
+                        <option value="Class 6">Class 6</option>
+                        <option value="Class 7">Class 7</option>
+                        <option value="Class 8">Class 8</option>
+                        <option value="Class 9">Class 9</option>
+                        <option value="Class 10">Class 10</option>
+                      </select>
+                    </div>
+
+                    <div class="brutal-field">
+                      <label for="student-school-id">School ID</label>
+                      <input
+                        type="text"
+                        id="student-school-id"
+                        name="schoolId"
+                        placeholder="Enter School ID"
+                        required
+                      />
+                    </div>
                   </div>
 
                   <div class="brutal-field">
@@ -145,7 +259,7 @@
                       id="student-password"
                       name="studentPassword"
                       placeholder="Enter Student Password"
-                      autocomplete="current-password"
+                      autocomplete="off"
                       required
                     />
                   </div>
@@ -164,8 +278,8 @@
           <div class="student-stage" id="student-test-stage">
             <div class="brutal-test-topbar">
               <div class="brutal-session-meta">
-                <span class="brutal-badge brutal-badge--dark" id="active-school-badge">SCHOOL</span>
-                <span class="brutal-progress-text" id="test-step-label">Part 1 of 5</span>
+                <span class="brutal-badge brutal-badge--dark" id="active-school-badge">SCHOOL ID</span>
+                <span class="brutal-progress-text" id="active-student-name">Student</span>
               </div>
 
               <div class="brutal-timer-box" aria-live="off">
@@ -174,30 +288,13 @@
               </div>
             </div>
 
-            <!-- 5-Part Stepper -->
-            <div class="brutal-stepper" id="test-stepper" role="tablist" aria-label="Test Parts">
-              <button type="button" class="step-chip is-current" data-step="0">Part 1</button>
-              <button type="button" class="step-chip" data-step="1">Part 2</button>
-              <button type="button" class="step-chip" data-step="2">Part 3</button>
-              <button type="button" class="step-chip" data-step="3">Part 4</button>
-              <button type="button" class="step-chip" data-step="4">Part 5</button>
-            </div>
-
             <!-- Test Canvas Container -->
             <div class="brutal-card brutal-canvas-card">
-              <div class="canvas-header">
-                <div>
-                  <h2 class="canvas-title" id="canvas-module-title">Part 1</h2>
-                </div>
-                <span class="brutal-pill">Timed</span>
-              </div>
-
               <div class="canvas-placeholder" id="test-canvas-area">
                 <div class="canvas-placeholder-inner">
-                  <div class="canvas-icon-box" aria-hidden="true">01</div>
-                  <h3 id="placeholder-heading">Test Area</h3>
-                  <p id="placeholder-desc">
-                    Test content for this part will be added here.
+                  <h2>Test Area</h2>
+                  <p>
+                    The test content will be added here. Click Submit Test when finished to record your submission for the counselor.
                   </p>
                 </div>
               </div>
@@ -207,17 +304,9 @@
                   Exit Session
                 </button>
 
-                <div class="canvas-nav-actions">
-                  <button type="button" class="brutal-btn brutal-btn--white" id="test-prev-btn" disabled>
-                    &larr; Previous
-                  </button>
-                  <button type="button" class="brutal-btn brutal-btn--mint" id="test-next-btn">
-                    Next Part &rarr;
-                  </button>
-                  <button type="button" class="brutal-btn brutal-btn--yellow is-hidden" id="test-submit-btn">
-                    Submit Test &rarr;
-                  </button>
-                </div>
+                <button type="button" class="brutal-btn brutal-btn--yellow" id="test-submit-btn">
+                  Submit Test &rarr;
+                </button>
               </div>
             </div>
           </div>
@@ -228,16 +317,16 @@
               <span class="brutal-badge brutal-badge--mint">TEST SUBMITTED</span>
               <h2 class="brutal-title">Test submitted.</h2>
               <p class="brutal-lead">
-                Your responses have been submitted and sent to your school counselor.
+                Your test has been submitted and your name has been attached to your report in your school counselor&rsquo;s directory.
               </p>
               <div class="brutal-summary-strip">
                 <div>
-                  <span class="summary-k">School ID</span>
-                  <strong class="summary-v" id="complete-school-id">&mdash;</strong>
+                  <span class="summary-k">Student</span>
+                  <strong class="summary-v" id="complete-student-name">&mdash;</strong>
                 </div>
                 <div>
-                  <span class="summary-k">Parts Completed</span>
-                  <strong class="summary-v">5 / 5</strong>
+                  <span class="summary-k">School ID</span>
+                  <strong class="summary-v" id="complete-school-id">&mdash;</strong>
                 </div>
                 <div>
                   <span class="summary-k">Report</span>
@@ -269,41 +358,29 @@
                 <p class="eyebrow">Counselor Access</p>
                 <h1 id="counselor-heading">Sign in to your school directory</h1>
                 <p class="auth-sub">
-                  Enter your school details and personal counselor password to access student records.
+                  Enter your School ID and Counselor Password to view student passwords, track completion, and open reports.
                 </p>
               </div>
 
               <form id="counselor-login-form" class="minimal-card auth-form" novalidate>
                 <div class="field-group">
-                  <label for="counselor-school-name">School Name</label>
+                  <label for="counselor-school-id">School ID</label>
                   <input
                     type="text"
-                    id="counselor-school-name"
-                    name="schoolName"
-                    placeholder="Enter school name"
-                    autocomplete="organization"
+                    id="counselor-school-id"
+                    name="schoolId"
+                    placeholder="Enter School ID"
                     required
                   />
                 </div>
 
                 <div class="field-group">
-                  <label for="counselor-school-code">School Code</label>
-                  <input
-                    type="text"
-                    id="counselor-school-code"
-                    name="schoolCode"
-                    placeholder="Enter school code"
-                    required
-                  />
-                </div>
-
-                <div class="field-group">
-                  <label for="counselor-password">Counselor Personal Password</label>
+                  <label for="counselor-password">Counselor Password</label>
                   <input
                     type="password"
                     id="counselor-password"
                     name="counselorPassword"
-                    placeholder="Enter personal password"
+                    placeholder="Enter Counselor Password"
                     autocomplete="current-password"
                     required
                   />
@@ -322,22 +399,43 @@
           <div class="counselor-stage" id="counselor-workspace-stage">
             <div class="workspace-header">
               <div>
-                <p class="eyebrow" id="workspace-school-code">SCHOOL CODE</p>
+                <p class="eyebrow" id="workspace-school-id">SCHOOL ID</p>
                 <h1 class="workspace-title" id="workspace-school-name">School Directory</h1>
               </div>
 
               <div class="workspace-header-actions">
-                <span class="record-count" id="record-count-label">0 students</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="counselor-add-passwords-btn">
+                  + Add 5 Passwords
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="counselor-download-csv-btn">
+                  Download Excel / CSV
+                </button>
                 <button type="button" class="btn btn-secondary btn-sm" id="counselor-logout-btn">
                   Sign Out
                 </button>
               </div>
             </div>
 
+            <!-- Summary Counters -->
+            <div class="workspace-stats">
+              <div class="stat-box minimal-card">
+                <span class="stat-label">Total Passwords</span>
+                <strong class="stat-num" id="stat-total">0</strong>
+              </div>
+              <div class="stat-box minimal-card">
+                <span class="stat-label">Completed</span>
+                <strong class="stat-num" id="stat-completed">0</strong>
+              </div>
+              <div class="stat-box minimal-card">
+                <span class="stat-label">Not Taken</span>
+                <strong class="stat-num" id="stat-available">0</strong>
+              </div>
+            </div>
+
             <!-- Search & Filter Toolbar -->
             <div class="directory-toolbar minimal-card">
               <div class="search-field">
-                <label for="student-search-input" class="sr-only">Search student by name</label>
+                <label for="student-search-input" class="sr-only">Search student by name or password</label>
                 <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="11" cy="11" r="8"></circle>
                   <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -345,7 +443,7 @@
                 <input
                   type="search"
                   id="student-search-input"
-                  placeholder="Search student by name..."
+                  placeholder="Search by student name or password..."
                 />
               </div>
 
@@ -357,48 +455,40 @@
                   <option value="Class 6">Class 6</option>
                   <option value="Class 7">Class 7</option>
                   <option value="Class 8">Class 8</option>
+                  <option value="Class 9">Class 9</option>
+                  <option value="Class 10">Class 10</option>
                 </select>
 
                 <label for="status-filter-select" class="sr-only">Filter by status</label>
                 <select id="status-filter-select">
                   <option value="all">All Statuses</option>
                   <option value="Completed">Completed</option>
-                  <option value="Pending">Pending</option>
+                  <option value="Not Taken">Not Taken</option>
                 </select>
               </div>
             </div>
 
-            <!-- Student Database Table -->
+            <!-- Student & Password Database Table -->
             <div class="directory-table-wrap minimal-card">
               <table class="directory-table" aria-label="Student Database">
                 <thead>
                   <tr>
                     <th scope="col">Student Name</th>
-                    <th scope="col">Student ID</th>
+                    <th scope="col">Student Password</th>
                     <th scope="col">Class</th>
-                    <th scope="col">Date</th>
                     <th scope="col">Status</th>
+                    <th scope="col">Submitted</th>
                     <th scope="col" class="col-action">Report</th>
                   </tr>
                 </thead>
                 <tbody id="student-table-body">
-                  <!-- Intentionally empty -->
+                  <!-- Populated dynamically from the school's database -->
                 </tbody>
               </table>
 
-              <div class="empty-database-state" id="empty-database-state">
-                <div class="empty-icon" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                    <polyline points="14 2 14 8 20 8"></polyline>
-                    <line x1="16" y1="13" x2="8" y2="13"></line>
-                    <line x1="16" y1="17" x2="8" y2="17"></line>
-                  </svg>
-                </div>
-                <h2>No student records yet</h2>
-                <p>
-                  Student records will appear here once test data is connected. Clicking a student&rsquo;s name will open their report.
-                </p>
+              <div class="empty-database-state is-hidden" id="empty-database-state">
+                <h2>No matching records</h2>
+                <p>Try adjusting your search or filter selection.</p>
               </div>
             </div>
           </div>
@@ -407,6 +497,42 @@
       </section>
 
     </main>
+
+    <!-- Minimal Report Container Modal (Placeholder for Future Report Layout) -->
+    <div class="modal-backdrop is-hidden" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+      <div class="modal-card minimal-card">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow" id="report-modal-meta">STUDENT REPORT</p>
+            <h2 id="report-modal-title">Student Name</h2>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="close-report-modal-btn">Close</button>
+        </div>
+
+        <div class="report-meta-grid">
+          <div>
+            <span class="meta-k">School ID</span>
+            <strong class="meta-v" id="report-school-id">&mdash;</strong>
+          </div>
+          <div>
+            <span class="meta-k">Class</span>
+            <strong class="meta-v" id="report-class">&mdash;</strong>
+          </div>
+          <div>
+            <span class="meta-k">Student Password</span>
+            <code class="meta-v" id="report-password">&mdash;</code>
+          </div>
+          <div>
+            <span class="meta-k">Submitted</span>
+            <strong class="meta-v" id="report-date">&mdash;</strong>
+          </div>
+        </div>
+
+        <div class="report-placeholder-box">
+          <p>Report layout will be added here.</p>
+        </div>
+      </div>
+    </div>
 
     <!-- Minimal Footer -->
     <footer class="site-footer" role="contentinfo">
@@ -417,6 +543,6 @@
     </footer>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
