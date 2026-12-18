@@ -1,82 +1,20 @@
 /**
- * CogniNeev — Layout & Interactive Shell Logic
- * Handles navigation (Home / Student / Counselor), timed 5-module student test shell,
+ * CogniNeev — Layout & Navigation Logic
+ * Handles Home / Student / Counselor views, 5-part timed test shell,
  * and counselor school-scoped directory login & filtering.
  */
 
 (function () {
   'use strict';
 
-  /* ------------------------------------------------------------------------
-     Five Screening Modules (Shell Definitions — Ready for Test Content)
-     ------------------------------------------------------------------------ */
-  const TEST_MODULES = [
-    {
-      index: 0,
-      code: '01',
-      title: 'Module 1: Signal Catch',
-      domain: 'Attention & Impulse Control (ADHD)',
-      durationSec: 180,
-      durationLabel: '3 min timed',
-      placeholderHeading: 'Signal Catch — Test Canvas Ready',
-      placeholderDesc:
-        'Reserved for the timed Go/No-Go reaction game. Measures sustained attention, omission errors, and impulse control.'
-    },
-    {
-      index: 1,
-      code: '02',
-      title: 'Module 2: Sound & Word Match',
-      domain: 'Phonological Decoding (Dyslexia)',
-      durationSec: 240,
-      durationLabel: '4 min timed',
-      placeholderHeading: 'Sound & Word Match — Test Canvas Ready',
-      placeholderDesc:
-        'Reserved for phoneme-to-letter and pseudo-word matching items. Screens for early reading and decoding friction.'
-    },
-    {
-      index: 2,
-      code: '03',
-      title: 'Module 3: Pattern Recall',
-      domain: 'Working Memory & Sequencing (ADHD & Dyslexia)',
-      durationSec: 180,
-      durationLabel: '3 min timed',
-      placeholderHeading: 'Pattern Recall — Test Canvas Ready',
-      placeholderDesc:
-        'Reserved for forward and reverse visual-sequence recall rounds. Evaluates short-term working memory span.'
-    },
-    {
-      index: 3,
-      code: '04',
-      title: 'Module 4: Symbol Sprint',
-      domain: 'Rapid Naming & Visual Tracking (Dyslexia)',
-      durationSec: 180,
-      durationLabel: '3 min timed',
-      placeholderHeading: 'Symbol Sprint — Test Canvas Ready',
-      placeholderDesc:
-        'Reserved for left-to-right scanning and rapid symbol/letter naming. Detects visual tracking and naming speed patterns.'
-    },
-    {
-      index: 4,
-      code: '05',
-      title: 'Module 5: Rule Shift',
-      domain: 'Task Switching & Processing Speed (Executive Function)',
-      durationSec: 180,
-      durationLabel: '3 min timed',
-      placeholderHeading: 'Rule Shift — Test Canvas Ready',
-      placeholderDesc:
-        'Reserved for the adaptive rule-switching sorting task. Measures cognitive flexibility and processing speed.'
-    }
-  ];
+  const TOTAL_PARTS = 5;
 
-  /* ------------------------------------------------------------------------
-     App State
-     ------------------------------------------------------------------------ */
   const state = {
     activeView: 'home',
     studentSession: {
       schoolId: '',
       currentStep: 0,
-      remainingSec: TEST_MODULES[0].durationSec,
+      elapsedSec: 0,
       timerId: null
     },
     counselorSession: {
@@ -84,7 +22,6 @@
       schoolName: '',
       schoolCode: ''
     },
-    // Intentionally empty dataset — ready for real school/student data
     students: []
   };
 
@@ -114,12 +51,8 @@
   const testStepLabel = document.getElementById('test-step-label');
   const testTimerDisplay = document.getElementById('test-timer-display');
   const stepChips = document.querySelectorAll('.step-chip');
-  const canvasModuleDomain = document.getElementById('canvas-module-domain');
   const canvasModuleTitle = document.getElementById('canvas-module-title');
-  const canvasModuleDuration = document.getElementById('canvas-module-duration');
   const canvasIconBox = document.querySelector('.canvas-icon-box');
-  const placeholderHeading = document.getElementById('placeholder-heading');
-  const placeholderDesc = document.getElementById('placeholder-desc');
 
   const testExitBtn = document.getElementById('test-exit-btn');
   const testPrevBtn = document.getElementById('test-prev-btn');
@@ -208,34 +141,26 @@
     }
   }
 
-  function startTimer(seconds) {
+  function startSessionTimer() {
     stopTimer();
-    state.studentSession.remainingSec = seconds;
-    testTimerDisplay.textContent = formatTime(state.studentSession.remainingSec);
+    state.studentSession.elapsedSec = 0;
+    testTimerDisplay.textContent = formatTime(0);
 
     state.studentSession.timerId = setInterval(() => {
-      if (state.studentSession.remainingSec > 0) {
-        state.studentSession.remainingSec -= 1;
-        testTimerDisplay.textContent = formatTime(state.studentSession.remainingSec);
-      } else {
-        stopTimer();
-      }
+      state.studentSession.elapsedSec += 1;
+      testTimerDisplay.textContent = formatTime(state.studentSession.elapsedSec);
     }, 1000);
   }
 
-  function renderTestModule(stepIndex) {
-    const mod = TEST_MODULES[stepIndex];
-    if (!mod) return;
+  function renderTestPart(stepIndex) {
+    if (stepIndex < 0 || stepIndex >= TOTAL_PARTS) return;
 
     state.studentSession.currentStep = stepIndex;
+    const partNumber = stepIndex + 1;
 
-    testStepLabel.textContent = `Module ${stepIndex + 1} of ${TEST_MODULES.length}`;
-    canvasModuleDomain.textContent = mod.domain;
-    canvasModuleTitle.textContent = mod.title;
-    canvasModuleDuration.textContent = mod.durationLabel;
-    canvasIconBox.textContent = mod.code;
-    placeholderHeading.textContent = mod.placeholderHeading;
-    placeholderDesc.textContent = mod.placeholderDesc;
+    testStepLabel.textContent = `Part ${partNumber} of ${TOTAL_PARTS}`;
+    canvasModuleTitle.textContent = `Part ${partNumber}`;
+    canvasIconBox.textContent = String(partNumber).padStart(2, '0');
 
     stepChips.forEach((chip, idx) => {
       chip.classList.toggle('is-current', idx === stepIndex);
@@ -244,11 +169,9 @@
 
     testPrevBtn.disabled = stepIndex === 0;
 
-    const isLast = stepIndex === TEST_MODULES.length - 1;
+    const isLast = stepIndex === TOTAL_PARTS - 1;
     testNextBtn.classList.toggle('is-hidden', isLast);
     testSubmitBtn.classList.toggle('is-hidden', !isLast);
-
-    startTimer(mod.durationSec);
   }
 
   studentLoginForm.addEventListener('submit', (event) => {
@@ -266,27 +189,28 @@
     activeSchoolBadge.textContent = state.studentSession.schoolId;
 
     setStudentStage('test');
-    renderTestModule(0);
+    renderTestPart(0);
+    startSessionTimer();
   });
 
   stepChips.forEach((chip) => {
     chip.addEventListener('click', () => {
       const targetStep = Number(chip.dataset.step);
       if (!Number.isNaN(targetStep)) {
-        renderTestModule(targetStep);
+        renderTestPart(targetStep);
       }
     });
   });
 
   testPrevBtn.addEventListener('click', () => {
     if (state.studentSession.currentStep > 0) {
-      renderTestModule(state.studentSession.currentStep - 1);
+      renderTestPart(state.studentSession.currentStep - 1);
     }
   });
 
   testNextBtn.addEventListener('click', () => {
-    if (state.studentSession.currentStep < TEST_MODULES.length - 1) {
-      renderTestModule(state.studentSession.currentStep + 1);
+    if (state.studentSession.currentStep < TOTAL_PARTS - 1) {
+      renderTestPart(state.studentSession.currentStep + 1);
     }
   });
 

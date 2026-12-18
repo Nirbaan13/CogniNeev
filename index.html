@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CogniNeev — Early Cognitive &amp; Learning Screening</title>
-  <meta name="description" content="CogniNeev is a minimal, desktop-first cognitive screening platform for middle school students and school counselors, featuring five timed gamified assessments for early signs of ADHD and dyslexia." />
+  <title>CogniNeev — Student Screening Portal</title>
+  <meta name="description" content="CogniNeev is a minimal, desktop-first screening application for middle school students and school counselors." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111111'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='700' font-size='14'%3ECN%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -41,17 +41,16 @@
       <!-- ==================== HOME SECTION ==================== -->
       <section class="view-section is-active" id="view-home" aria-labelledby="home-heading">
         <div class="container">
-          <!-- Hero -->
           <div class="home-hero">
             <div class="hero-copy">
-              <p class="eyebrow">Early Screening for Middle School</p>
-              <h1 id="home-heading">Clear, early cognitive screening built for schools.</h1>
+              <p class="eyebrow">CogniNeev</p>
+              <h1 id="home-heading">Early learning screening built for schools.</h1>
               <p class="hero-lead">
-                CogniNeev pairs five short, timed, gamified exercises for students with a clean, private directory for school counselors to review screening reports.
+                Students sign in with their school credentials to complete their screening, and every submitted report is sent directly to their school counselor.
               </p>
               <div class="hero-actions">
                 <button type="button" class="btn btn-primary" id="hero-start-test-btn" data-nav="student">
-                  Start Student Test
+                  Start Test
                   <span class="btn-arrow" aria-hidden="true">&rarr;</span>
                 </button>
                 <button type="button" class="btn btn-secondary" id="hero-counselor-btn" data-nav="counselor">
@@ -65,10 +64,10 @@
               <article class="role-card role-card--student">
                 <div class="role-card-header">
                   <span class="role-index">01</span>
-                  <span class="role-tag">Timed &amp; Gamified</span>
+                  <span class="role-tag">Five Parts</span>
                 </div>
                 <h2>Student Portal</h2>
-                <p>Enter your School ID and personal Student Password to begin the 5-part screening session.</p>
+                <p>Enter your School ID and personal Student Password to begin your test.</p>
                 <button type="button" class="role-link" id="card-go-student" data-nav="student">
                   Go to Student Login <span aria-hidden="true">&rarr;</span>
                 </button>
@@ -80,80 +79,12 @@
                   <span class="role-tag">School Access</span>
                 </div>
                 <h2>Counselor Portal</h2>
-                <p>Sign in with your school credentials to search students, filter by class, and open screening reports.</p>
+                <p>Sign in with your school credentials to search students, filter by class, and open reports.</p>
                 <button type="button" class="role-link" id="card-go-counselor" data-nav="counselor">
                   Go to Counselor Login <span aria-hidden="true">&rarr;</span>
                 </button>
               </article>
             </div>
-          </div>
-
-          <!-- Divider -->
-          <hr class="section-rule" />
-
-          <!-- Five Screening Tests Overview -->
-          <div class="tests-overview">
-            <div class="section-header-row">
-              <div>
-                <p class="eyebrow">Assessment Battery</p>
-                <h2 class="section-title">Five timed screening modules</h2>
-              </div>
-              <p class="section-subtitle">
-                Designed for middle school students on desktop or laptop. Reports are routed automatically to the school counselor upon submission.
-              </p>
-            </div>
-
-            <ol class="module-list">
-              <li class="module-item">
-                <span class="module-num">01</span>
-                <div class="module-body">
-                  <h3>Signal Catch</h3>
-                  <p class="module-domain">Attention &amp; Impulse Control &middot; ADHD</p>
-                  <p class="module-desc">Timed Go/No-Go reaction task measuring sustained focus, response consistency, and impulse inhibition.</p>
-                </div>
-                <span class="module-time">3 min</span>
-              </li>
-
-              <li class="module-item">
-                <span class="module-num">02</span>
-                <div class="module-body">
-                  <h3>Sound &amp; Word Match</h3>
-                  <p class="module-domain">Phonological Decoding &middot; Dyslexia</p>
-                  <p class="module-desc">Rapid phoneme-grapheme and pseudo-word matching to spot early decoding and spelling friction.</p>
-                </div>
-                <span class="module-time">4 min</span>
-              </li>
-
-              <li class="module-item">
-                <span class="module-num">03</span>
-                <div class="module-body">
-                  <h3>Pattern Recall</h3>
-                  <p class="module-domain">Working Memory &amp; Sequencing &middot; ADHD &amp; Dyslexia</p>
-                  <p class="module-desc">Forward and reverse visual-sequence recall testing short-term memory span and ordering.</p>
-                </div>
-                <span class="module-time">3 min</span>
-              </li>
-
-              <li class="module-item">
-                <span class="module-num">04</span>
-                <div class="module-body">
-                  <h3>Symbol Sprint</h3>
-                  <p class="module-domain">Rapid Naming &amp; Visual Tracking &middot; Dyslexia</p>
-                  <p class="module-desc">Left-to-right scanning and rapid automatized naming of letters, shapes, and mirrored symbols.</p>
-                </div>
-                <span class="module-time">3 min</span>
-              </li>
-
-              <li class="module-item">
-                <span class="module-num">05</span>
-                <div class="module-body">
-                  <h3>Rule Shift</h3>
-                  <p class="module-domain">Task Switching &amp; Processing Speed &middot; Executive Function</p>
-                  <p class="module-desc">Adaptive sorting challenge where rules change mid-round to evaluate cognitive flexibility.</p>
-                </div>
-                <span class="module-time">3 min</span>
-              </li>
-            </ol>
           </div>
         </div>
       </section>
@@ -166,24 +97,24 @@
           <div class="student-stage is-active" id="student-login-stage">
             <div class="brutal-split">
               <div class="brutal-intro">
-                <span class="brutal-badge">STUDENT ZONE</span>
+                <span class="brutal-badge">STUDENT PORTAL</span>
                 <h1 id="student-heading" class="brutal-title">Ready to start your test?</h1>
                 <p class="brutal-lead">
-                  Enter the School ID and personal password given by your school. You will play through 5 short, timed brain games.
+                  Enter your School ID and personal Student Password to begin. Once you submit, your report will go directly to your school counselor.
                 </p>
 
                 <div class="brutal-checklist">
                   <div class="brutal-check-item">
                     <span class="brutal-dot dot-yellow" aria-hidden="true">1</span>
-                    <span>5 short timed modules (~16 minutes total)</span>
+                    <span>Five parts in one timed session</span>
                   </div>
                   <div class="brutal-check-item">
                     <span class="brutal-dot dot-mint" aria-hidden="true">2</span>
-                    <span>Best played on a desktop or laptop keyboard &amp; mouse</span>
+                    <span>Designed for laptop and desktop</span>
                   </div>
                   <div class="brutal-check-item">
                     <span class="brutal-dot dot-sky" aria-hidden="true">3</span>
-                    <span>Your completed report goes directly to your school counselor</span>
+                    <span>Report is sent to your counselor after submission</span>
                   </div>
                 </div>
               </div>
@@ -191,7 +122,7 @@
               <div class="brutal-card brutal-login-card">
                 <div class="brutal-card-top">
                   <h2>Start Test</h2>
-                  <span class="brutal-pill">Timed Session</span>
+                  <span class="brutal-pill">Five Parts</span>
                 </div>
 
                 <form id="student-login-form" class="brutal-form" novalidate>
@@ -201,7 +132,7 @@
                       type="text"
                       id="student-school-id"
                       name="schoolId"
-                      placeholder="e.g. SCH-204"
+                      placeholder="Enter School ID"
                       autocomplete="organization"
                       required
                     />
@@ -213,7 +144,7 @@
                       type="password"
                       id="student-password"
                       name="studentPassword"
-                      placeholder="Enter your personal password"
+                      placeholder="Enter Student Password"
                       autocomplete="current-password"
                       required
                     />
@@ -225,10 +156,6 @@
                     START TEST &rarr;
                   </button>
                 </form>
-
-                <p class="brutal-footnote">
-                  Prototype mode: enter any School ID and Password to preview the timed test shell.
-                </p>
               </div>
             </div>
           </div>
@@ -237,41 +164,40 @@
           <div class="student-stage" id="student-test-stage">
             <div class="brutal-test-topbar">
               <div class="brutal-session-meta">
-                <span class="brutal-badge brutal-badge--dark" id="active-school-badge">SCH-000</span>
-                <span class="brutal-progress-text" id="test-step-label">Module 1 of 5</span>
+                <span class="brutal-badge brutal-badge--dark" id="active-school-badge">SCHOOL</span>
+                <span class="brutal-progress-text" id="test-step-label">Part 1 of 5</span>
               </div>
 
               <div class="brutal-timer-box" aria-live="off">
-                <span class="timer-label">TIME LEFT</span>
-                <span class="timer-value" id="test-timer-display">03:00</span>
+                <span class="timer-label">TIMER</span>
+                <span class="timer-value" id="test-timer-display">00:00</span>
               </div>
             </div>
 
-            <!-- 5-Step Module Stepper -->
-            <div class="brutal-stepper" id="test-stepper" role="tablist" aria-label="Test Modules">
-              <button type="button" class="step-chip is-current" data-step="0">1. Signal Catch</button>
-              <button type="button" class="step-chip" data-step="1">2. Sound &amp; Word</button>
-              <button type="button" class="step-chip" data-step="2">3. Pattern Recall</button>
-              <button type="button" class="step-chip" data-step="3">4. Symbol Sprint</button>
-              <button type="button" class="step-chip" data-step="4">5. Rule Shift</button>
+            <!-- 5-Part Stepper -->
+            <div class="brutal-stepper" id="test-stepper" role="tablist" aria-label="Test Parts">
+              <button type="button" class="step-chip is-current" data-step="0">Part 1</button>
+              <button type="button" class="step-chip" data-step="1">Part 2</button>
+              <button type="button" class="step-chip" data-step="2">Part 3</button>
+              <button type="button" class="step-chip" data-step="3">Part 4</button>
+              <button type="button" class="step-chip" data-step="4">Part 5</button>
             </div>
 
             <!-- Test Canvas Container -->
             <div class="brutal-card brutal-canvas-card">
               <div class="canvas-header">
                 <div>
-                  <span class="brutal-tag" id="canvas-module-domain">Attention &amp; Impulse Control</span>
-                  <h2 class="canvas-title" id="canvas-module-title">Module 1: Signal Catch</h2>
+                  <h2 class="canvas-title" id="canvas-module-title">Part 1</h2>
                 </div>
-                <span class="brutal-pill" id="canvas-module-duration">3 min timed</span>
+                <span class="brutal-pill">Timed</span>
               </div>
 
               <div class="canvas-placeholder" id="test-canvas-area">
                 <div class="canvas-placeholder-inner">
                   <div class="canvas-icon-box" aria-hidden="true">01</div>
-                  <h3 id="placeholder-heading">Interactive Test Area</h3>
+                  <h3 id="placeholder-heading">Test Area</h3>
                   <p id="placeholder-desc">
-                    This workspace is reserved for the timed gamified task. Test items and scoring logic will be plugged in here.
+                    Test content for this part will be added here.
                   </p>
                 </div>
               </div>
@@ -286,7 +212,7 @@
                     &larr; Previous
                   </button>
                   <button type="button" class="brutal-btn brutal-btn--mint" id="test-next-btn">
-                    Next Module &rarr;
+                    Next Part &rarr;
                   </button>
                   <button type="button" class="brutal-btn brutal-btn--yellow is-hidden" id="test-submit-btn">
                     Submit Test &rarr;
@@ -300,9 +226,9 @@
           <div class="student-stage" id="student-complete-stage">
             <div class="brutal-card brutal-complete-card">
               <span class="brutal-badge brutal-badge--mint">TEST SUBMITTED</span>
-              <h2 class="brutal-title">All done! Great effort.</h2>
+              <h2 class="brutal-title">Test submitted.</h2>
               <p class="brutal-lead">
-                Your timed assessment has been submitted and routed securely to your school counselor for review.
+                Your responses have been submitted and sent to your school counselor.
               </p>
               <div class="brutal-summary-strip">
                 <div>
@@ -310,11 +236,11 @@
                   <strong class="summary-v" id="complete-school-id">&mdash;</strong>
                 </div>
                 <div>
-                  <span class="summary-k">Modules Completed</span>
+                  <span class="summary-k">Parts Completed</span>
                   <strong class="summary-v">5 / 5</strong>
                 </div>
                 <div>
-                  <span class="summary-k">Report Status</span>
+                  <span class="summary-k">Report</span>
                   <strong class="summary-v">Sent to Counselor</strong>
                 </div>
               </div>
@@ -343,7 +269,7 @@
                 <p class="eyebrow">Counselor Access</p>
                 <h1 id="counselor-heading">Sign in to your school directory</h1>
                 <p class="auth-sub">
-                  Access is scoped to your school. Enter your school details and personal counselor password to view student screening records.
+                  Enter your school details and personal counselor password to access student records.
                 </p>
               </div>
 
@@ -354,7 +280,7 @@
                     type="text"
                     id="counselor-school-name"
                     name="schoolName"
-                    placeholder="e.g. Oakridge Middle School"
+                    placeholder="Enter school name"
                     autocomplete="organization"
                     required
                   />
@@ -366,7 +292,7 @@
                     type="text"
                     id="counselor-school-code"
                     name="schoolCode"
-                    placeholder="e.g. SCH-204"
+                    placeholder="Enter school code"
                     required
                   />
                 </div>
@@ -377,7 +303,7 @@
                     type="password"
                     id="counselor-password"
                     name="counselorPassword"
-                    placeholder="Enter your personal password"
+                    placeholder="Enter personal password"
                     autocomplete="current-password"
                     required
                   />
@@ -388,10 +314,6 @@
                 <button type="submit" class="btn btn-primary btn-full" id="counselor-login-btn">
                   Open Student Directory
                 </button>
-
-                <p class="auth-footnote">
-                  Prototype mode: enter any School Name, School Code, and Password to preview the counselor workspace.
-                </p>
               </form>
             </div>
           </div>
@@ -400,7 +322,7 @@
           <div class="counselor-stage" id="counselor-workspace-stage">
             <div class="workspace-header">
               <div>
-                <p class="eyebrow" id="workspace-school-code">SCH-000</p>
+                <p class="eyebrow" id="workspace-school-code">SCHOOL CODE</p>
                 <h1 class="workspace-title" id="workspace-school-name">School Directory</h1>
               </div>
 
@@ -423,7 +345,7 @@
                 <input
                   type="search"
                   id="student-search-input"
-                  placeholder="Search student by name or ID..."
+                  placeholder="Search student by name..."
                 />
               </div>
 
@@ -448,19 +370,19 @@
 
             <!-- Student Database Table -->
             <div class="directory-table-wrap minimal-card">
-              <table class="directory-table" aria-label="Student Screening Database">
+              <table class="directory-table" aria-label="Student Database">
                 <thead>
                   <tr>
                     <th scope="col">Student Name</th>
                     <th scope="col">Student ID</th>
                     <th scope="col">Class</th>
-                    <th scope="col">Assessment Date</th>
+                    <th scope="col">Date</th>
                     <th scope="col">Status</th>
                     <th scope="col" class="col-action">Report</th>
                   </tr>
                 </thead>
                 <tbody id="student-table-body">
-                  <!-- Intentionally empty: no dummy students -->
+                  <!-- Intentionally empty -->
                 </tbody>
               </table>
 
@@ -473,9 +395,9 @@
                     <line x1="16" y1="17" x2="8" y2="17"></line>
                   </svg>
                 </div>
-                <h2>No student records loaded yet</h2>
+                <h2>No student records yet</h2>
                 <p>
-                  This school database is ready for your test dataset. Once students are added and complete their screening, clicking any student&rsquo;s name will open their report here.
+                  Student records will appear here once test data is connected. Clicking a student&rsquo;s name will open their report.
                 </p>
               </div>
             </div>
@@ -489,8 +411,8 @@
     <!-- Minimal Footer -->
     <footer class="site-footer" role="contentinfo">
       <div class="footer-inner">
-        <span>CogniNeev &mdash; Early Cognitive Screening Prototype</span>
-        <span>Desktop &amp; Laptop Layout</span>
+        <span>CogniNeev</span>
+        <span>Desktop &amp; Laptop</span>
       </div>
     </footer>
   </div>
