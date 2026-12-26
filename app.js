@@ -432,18 +432,26 @@
     activeRunner.start();
   }
 
+  function startQuickTry() {
+    studentLoginError.textContent = '';
+    setActiveView('student');
+    launchStudentRunner({
+      schoolId: 'PREVIEW',
+      password: '',
+      studentName: 'Guest Preview',
+      className: '',
+      previewOnly: true
+    });
+  }
+
   const studentQuickTryBtn = document.getElementById('student-quick-try-btn');
   if (studentQuickTryBtn) {
-    studentQuickTryBtn.addEventListener('click', () => {
-      studentLoginError.textContent = '';
-      launchStudentRunner({
-        schoolId: 'PREVIEW',
-        password: '',
-        studentName: 'Guest Preview',
-        className: '',
-        previewOnly: true
-      });
-    });
+    studentQuickTryBtn.addEventListener('click', startQuickTry);
+  }
+
+  const homeQuickTryBtn = document.getElementById('home-quick-try-btn');
+  if (homeQuickTryBtn) {
+    homeQuickTryBtn.addEventListener('click', startQuickTry);
   }
 
   function saveStudentSubmission(metrics) {
