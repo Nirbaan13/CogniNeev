@@ -1293,6 +1293,7 @@ select {
 }
 
 .cpt-stage-box {
+  grid-column: 2;
   width: 220px;
   height: 190px;
   margin: 0 auto;
@@ -1706,5 +1707,152 @@ select {
   .report-domain-grid,
   .word-options {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ==========================================================================
+   Optional Sets (Audio & Reading+Webcam) + Report Indicators
+   ========================================================================== */
+
+.brutal-badge--sky {
+  background: var(--nb-sky);
+}
+
+.optional-preflight-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.reading-layout {
+  max-width: 820px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.reading-body-wrap {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: start;
+  margin-bottom: 22px;
+}
+
+.reading-body-wrap.has-cam {
+  grid-template-columns: 1fr 190px;
+}
+
+.reading-passage {
+  text-align: left;
+  padding: 24px 26px;
+  background: var(--nb-canvas);
+  border: 2.5px solid var(--ink);
+  font-size: 1.12rem;
+  line-height: 1.75;
+}
+
+.cam-preview-box {
+  border: 2.5px solid var(--ink);
+  background: #111111;
+  box-shadow: 3px 3px 0 var(--ink);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cam-preview-box video {
+  width: 100%;
+  height: 135px;
+  object-fit: cover;
+  display: block;
+}
+
+.cam-privacy-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: var(--nb-mint);
+  color: var(--ink);
+  padding: 5px 8px;
+  text-align: center;
+  border-top: 2px solid var(--ink);
+}
+
+.comp-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.comp-opt-btn {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 14px 18px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+/* Counselor Report Indicator Pills */
+.modal-card {
+  max-width: 680px;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.report-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.report-card-head h4 {
+  margin-bottom: 0;
+}
+
+.ind-pill {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.ind-pill--good {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+.ind-pill--warn {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.ind-pill--flag {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.ind-pill--muted {
+  background: #ffffff;
+  border-color: var(--border);
+  color: var(--ink-muted);
+}
+
+@media (max-width: 680px) {
+  .reading-body-wrap.has-cam {
+    grid-template-columns: 1fr;
   }
 }

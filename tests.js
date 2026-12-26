@@ -78,12 +78,16 @@
       this.keyHandler = null;
       this.destroyed = false;
 
+      this.cameraStream = null;
+
       this.results = {
         cpt: null,
         letterHunt: null,
         wordLab: null,
         sequenceFlash: null,
-        flexSocial: null
+        flexSocial: null,
+        audioDecoding: null,
+        readingCamera: null
       };
 
       this.games = [
@@ -91,6 +95,7 @@
           id: 'cpt',
           title: 'Set 1: Shape Match',
           tag: 'Focus & Speed',
+          optional: false,
           instructions:
             'Colored shapes will flash one by one. Press SPACEBAR (or click MATCH) ONLY when the shape matches the one right before it in BOTH color and shape. Ignore side pop-ups!',
           start: () => this.runGame1CPT()
@@ -99,6 +104,7 @@
           id: 'letterHunt',
           title: 'Set 2: Letter Hunt',
           tag: 'Visual Scan',
+          optional: false,
           instructions:
             'Find and click ALL copies of the target letter inside the grid as fast and accurately as you can before the timer runs out.',
           start: () => this.runGame2LetterHunt()
@@ -107,6 +113,7 @@
           id: 'wordLab',
           title: 'Set 3: Word Lab',
           tag: 'Word Patterns',
+          optional: false,
           instructions:
             'Complete quick word puzzles: pick the real spelling, split joined words into a sentence, and tap letters in order to unscramble words.',
           start: () => this.runGame3WordLab()
@@ -115,6 +122,7 @@
           id: 'sequenceFlash',
           title: 'Set 4: Sequence Flash',
           tag: 'Memory Grid',
+          optional: false,
           instructions:
             'Watch the tiles light up in order, then click them back. The first rounds are in FORWARD order, and the final rounds are in REVERSE order!',
           start: () => this.runGame4SequenceFlash()
@@ -123,9 +131,28 @@
           id: 'flexSocial',
           title: 'Set 5: Rule Shift & Faces',
           tag: 'Flexibility & Cues',
+          optional: false,
           instructions:
             'First, sort cards by the active rule — watch carefully because the rule will switch! Then match short everyday situations to the face that fits best.',
           start: () => this.runGame5FlexSocial()
+        },
+        {
+          id: 'audioDecoding',
+          title: 'Set 6: Sound & Word Match',
+          tag: 'Optional · Audio',
+          optional: true,
+          instructions:
+            'Listen to spoken syllables and made-up words, then pick the matching spelling. If your computer does not have speakers or headphones, you can skip this set.',
+          start: () => this.runGame6AudioDecoding()
+        },
+        {
+          id: 'readingCamera',
+          title: 'Set 7: Reading Passage & Motion',
+          tag: 'Optional · Reading & Webcam',
+          optional: true,
+          instructions:
+            'Read a short passage silently and answer 3 quick questions. You can optionally turn on your webcam for on-device head-movement tracking (zero video is saved or uploaded), read without camera, or skip.',
+          start: () => this.runGame7ReadingCamera()
         }
       ];
 
@@ -148,6 +175,13 @@
       return id;
     }
 
+    stopCamera() {
+      if (this.cameraStream) {
+        this.cameraStream.getTracks().forEach((t) => t.stop());
+        this.cameraStream = null;
+      }
+    }
+
     clearLocalTimers() {
       this.timers.forEach((t) => {
         if (t.type === 'timeout') window.clearTimeout(t.id);
@@ -158,6 +192,10 @@
         window.removeEventListener('keydown', this.keyHandler);
         this.keyHandler = null;
       }
+      if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+      this.stopCamera();
     }
 
     destroy() {
@@ -179,6 +217,16 @@
       this.clearLocalTimers();
       const game = this.games[index];
       this.updateHeader(`Set ${index + 1} of ${this.games.length}`);
+
+      if (game.id === 'audioDecoding') {
+        this.showAudioPreflight(game);
+        return;
+      }
+
+      if (game.id === 'readingCamera') {
+        this.showReadingCameraPreflight(game);
+        return;
+      }
 
       this.container.innerHTML = `
         <div class="game-intro-box">
@@ -1066,6 +1114,344 @@
       };
 
       renderSortTrial();
+    }
+
+    /* ======================================================================
+       SET 6 (OPTIONAL · AUDIO): SOUND & PSEUDO-WORD MATCH (Dyslexia)
+       ====================================================================== */
+    speakText(text) {
+      if (!window.speechSynthesis) return false;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 0.88;
+      window.speechSynthesis.speak(utter);
+      return true;
+    }
+
+    showAudioPreflight(game) {
+      const hasSpeech = 'speechSynthesis' in window;
+      this.container.innerHTML = `
+        <div class="game-intro-box">
+          <span class="brutal-badge brutal-badge--sky">${game.tag}</span>
+          <h2 class="game-title">${game.title}</h2>
+          <p class="game-instructions">${game.instructions}</p>
+          <div class="optional-preflight-actions">
+            ${
+              hasSpeech
+                ? `<button type="button" class="brutal-btn brutal-btn--white" id="audio-test-btn">Play Test Sound</button>
+                   <button type="button" class="brutal-btn brutal-btn--yellow" id="audio-start-btn">I Can Hear &mdash; Start Set 6 &rarr;</button>`
+                : `<p class="form-error">Speech audio is not supported in this browser.</p>`
+            }
+            <button type="button" class="brutal-btn brutal-btn--white" id="audio-skip-btn">
+              Skip Audio Set &rarr;
+            </button>
+          </div>
+        </div>
+      `;
+
+      const testBtn = document.getElementById('audio-test-btn');
+      if (testBtn) {
+        testBtn.addEventListener('click', () => {
+          this.speakText('Sound check. Ready to begin.');
+        });
+      }
+
+      const startBtn = document.getElementById('audio-start-btn');
+      if (startBtn) {
+        startBtn.addEventListener('click', () => this.runGame6AudioDecoding());
+      }
+
+      document.getElementById('audio-skip-btn').addEventListener('click', () => {
+        this.results.audioDecoding = { skipped: true };
+        this.finishCurrentGame();
+      });
+    }
+
+    runGame6AudioDecoding() {
+      this.clearLocalTimers();
+
+      const items = [
+        { spoken: 'plam', options: ['plam', 'blam', 'plan', 'pram'], answer: 'plam' },
+        { spoken: 'gril', options: ['glir', 'gril', 'grin', 'grel'], answer: 'gril' },
+        { spoken: 'boda', options: ['boba', 'bota', 'boda', 'doba'], answer: 'boda' },
+        { spoken: 'pamata', options: ['mapata', 'pamada', 'pamata', 'damata'], answer: 'pamata' },
+        { spoken: 'blen', options: ['plen', 'blen', 'bren', 'dlen'], answer: 'blen' },
+        { spoken: 'danama', options: ['danama', 'damana', 'banama', 'nadama'], answer: 'danama' }
+      ];
+
+      let idx = 0;
+      let correct = 0;
+      let replays = 0;
+      const rts = [];
+
+      const renderAudioItem = () => {
+        if (idx >= items.length) {
+          this.results.audioDecoding = {
+            skipped: false,
+            correct,
+            total: items.length,
+            accuracy: pct(correct, items.length),
+            replays,
+            meanRT: mean(rts)
+          };
+          this.finishCurrentGame();
+          return;
+        }
+
+        const item = items[idx];
+        const startTime = performance.now();
+
+        this.container.innerHTML = `
+          <div class="word-layout">
+            <div class="game-hud">
+              <span class="hud-pill">Sound ${idx + 1} / ${items.length}</span>
+              <button type="button" class="hud-pill hud-pill--yellow" id="audio-replay-btn">
+                Replay Sound
+              </button>
+            </div>
+            <h3 class="word-prompt">Listen carefully and pick the matching spelling:</h3>
+            <div class="word-options">
+              ${item.options
+                .map(
+                  (opt) =>
+                    `<button type="button" class="brutal-btn brutal-btn--white word-opt-btn" data-val="${opt}">${opt}</button>`
+                )
+                .join('')}
+            </div>
+          </div>
+        `;
+
+        this.speakText(item.spoken);
+
+        document.getElementById('audio-replay-btn').addEventListener('click', () => {
+          replays += 1;
+          this.speakText(item.spoken);
+        });
+
+        this.container.querySelectorAll('.word-opt-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            rts.push(Math.round(performance.now() - startTime));
+            if (btn.dataset.val === item.answer) correct += 1;
+            idx += 1;
+            renderAudioItem();
+          });
+        });
+      };
+
+      renderAudioItem();
+    }
+
+    /* ======================================================================
+       SET 7 (OPTIONAL · READING & WEBCAM): READING PASSAGE + MOTION TRACKER
+       ====================================================================== */
+    showReadingCameraPreflight(game) {
+      this.container.innerHTML = `
+        <div class="game-intro-box">
+          <span class="brutal-badge brutal-badge--sky">${game.tag}</span>
+          <h2 class="game-title">${game.title}</h2>
+          <p class="game-instructions">${game.instructions}</p>
+          <p class="form-error" id="camera-preflight-msg"></p>
+          <div class="optional-preflight-actions">
+            <button type="button" class="brutal-btn brutal-btn--yellow" id="cam-enable-btn">
+              Enable Webcam &amp; Start Reading &rarr;
+            </button>
+            <button type="button" class="brutal-btn brutal-btn--mint" id="cam-reading-only-btn">
+              Start Reading Without Camera &rarr;
+            </button>
+            <button type="button" class="brutal-btn brutal-btn--white" id="cam-skip-btn">
+              Skip Set 7 &amp; Submit Test
+            </button>
+          </div>
+        </div>
+      `;
+
+      const msgEl = document.getElementById('camera-preflight-msg');
+
+      document.getElementById('cam-enable-btn').addEventListener('click', async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          msgEl.textContent = 'No webcam API available in this browser. Starting reading without camera.';
+          this.setTimeout(() => this.runGame7ReadingCamera(false), 900);
+          return;
+        }
+        try {
+          this.cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { width: 320, height: 240, facingMode: 'user' },
+            audio: false
+          });
+          this.runGame7ReadingCamera(true);
+        } catch (_) {
+          msgEl.textContent = 'Camera unavailable or permission declined. You can continue without camera or skip.';
+        }
+      });
+
+      document.getElementById('cam-reading-only-btn').addEventListener('click', () => {
+        this.runGame7ReadingCamera(false);
+      });
+
+      document.getElementById('cam-skip-btn').addEventListener('click', () => {
+        this.results.readingCamera = { skipped: true };
+        this.finishCurrentGame();
+      });
+    }
+
+    runGame7ReadingCamera(useCamera) {
+      // Passage (~105 words, Grade 6-7 readability)
+      const passageText =
+        'Every autumn, thousands of monarch butterflies leave northern gardens and begin a journey of nearly three thousand kilometers toward warm mountain forests. Unlike birds that learn routes from older flocks, each monarch flies the path for the very first time. Scientists discovered that these butterflies use the angle of the sun like a compass and also carry a tiny internal clock inside their antennae. When clouds hide the sky, they still stay on course. Along the way, they rest on tall trees and drink nectar from wildflowers to store enough energy for the final climb into the cool pine branches.';
+
+      const wordCount = passageText.split(/\s+/).length;
+
+      const questions = [
+        {
+          q: 'How do monarch butterflies navigate during their journey?',
+          options: [
+            'By following older flocks of birds',
+            'Using the angle of the sun and an internal clock',
+            'By memorizing street lights at night',
+            'By riding ocean wind currents'
+          ],
+          answer: 1
+        },
+        {
+          q: 'Where is the butterfly’s internal clock located according to the passage?',
+          options: ['In its wings', 'In its antennae', 'In its legs', 'In its eyes'],
+          answer: 1
+        },
+        {
+          q: 'Why do monarchs stop at wildflowers along the way?',
+          options: [
+            'To hide from rainstorms',
+            'To build winter nests',
+            'To drink nectar and store energy',
+            'To wait for spring'
+          ],
+          answer: 2
+        }
+      ];
+
+      const readStart = performance.now();
+      let motionSamples = 0;
+      let activeSamples = 0;
+      let microevents = 0;
+
+      this.container.innerHTML = `
+        <div class="reading-layout">
+          <div class="game-hud">
+            <span class="hud-pill">Silent Reading Passage</span>
+            <span class="hud-pill ${useCamera ? 'hud-pill--mint' : 'hud-pill--muted'}">
+              ${useCamera ? 'Webcam Motion Active (On-Device Only)' : 'Camera Off · Reading Only'}
+            </span>
+          </div>
+
+          <div class="reading-body-wrap ${useCamera ? 'has-cam' : ''}">
+            <article class="reading-passage" id="reading-passage-text">
+              <p>${passageText}</p>
+            </article>
+            ${
+              useCamera
+                ? `<div class="cam-preview-box">
+                     <video id="motion-video" autoplay muted playsinline></video>
+                     <span class="cam-privacy-tag">On-device only</span>
+                   </div>`
+                : ''
+            }
+          </div>
+
+          <button type="button" class="brutal-btn brutal-btn--yellow" id="reading-done-btn">
+            I Finished Reading &rarr;
+          </button>
+        </div>
+      `;
+
+      // Lightweight client-side frame-diff motion tracker (zero video stored)
+      if (useCamera && this.cameraStream) {
+        const videoEl = document.getElementById('motion-video');
+        if (videoEl) {
+          videoEl.srcObject = this.cameraStream;
+          const offCanvas = document.createElement('canvas');
+          offCanvas.width = 64;
+          offCanvas.height = 48;
+          const ctx = offCanvas.getContext('2d', { willReadFrequently: true });
+          let prevFrame = null;
+
+          this.setInterval(() => {
+            if (!ctx || videoEl.readyState < 2) return;
+            ctx.drawImage(videoEl, 0, 0, 64, 48);
+            const curr = ctx.getImageData(0, 0, 64, 48).data;
+            if (prevFrame) {
+              let diffSum = 0;
+              for (let i = 0; i < curr.length; i += 16) {
+                diffSum += Math.abs(curr[i] - prevFrame[i]);
+              }
+              const avgDiff = diffSum / (curr.length / 16);
+              motionSamples += 1;
+              if (avgDiff > 8.5) {
+                activeSamples += 1;
+                microevents += 1;
+              }
+            }
+            prevFrame = new Uint8ClampedArray(curr);
+          }, 250);
+        }
+      }
+
+      document.getElementById('reading-done-btn').addEventListener('click', () => {
+        const readSec = Math.max(1, (performance.now() - readStart) / 1000);
+        const wpm = Math.round((wordCount / readSec) * 60);
+
+        // Immediately release webcam when moving to comprehension questions
+        this.clearLocalTimers();
+
+        let qIdx = 0;
+        let compCorrect = 0;
+
+        const renderQuestion = () => {
+          if (qIdx >= questions.length) {
+            this.results.readingCamera = {
+              skipped: false,
+              wpm,
+              readSec: Math.round(readSec),
+              compCorrect,
+              compTotal: questions.length,
+              compAccuracy: pct(compCorrect, questions.length),
+              cameraUsed: useCamera,
+              microevents: useCamera ? microevents : null,
+              timeActivePct: useCamera ? pct(activeSamples, motionSamples) : null
+            };
+            this.finishCurrentGame();
+            return;
+          }
+
+          const qObj = questions[qIdx];
+          this.container.innerHTML = `
+            <div class="word-layout">
+              <div class="game-hud">
+                <span class="hud-pill">Comprehension ${qIdx + 1} / ${questions.length}</span>
+              </div>
+              <h3 class="word-prompt">${qObj.q}</h3>
+              <div class="comp-options">
+                ${qObj.options
+                  .map(
+                    (opt, i) =>
+                      `<button type="button" class="brutal-btn brutal-btn--white comp-opt-btn" data-idx="${i}">${opt}</button>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+          `;
+
+          this.container.querySelectorAll('.comp-opt-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (Number(btn.dataset.idx) === qObj.answer) compCorrect += 1;
+              qIdx += 1;
+              renderQuestion();
+            });
+          });
+        };
+
+        renderQuestion();
+      });
     }
   }
 

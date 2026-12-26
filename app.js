@@ -485,31 +485,137 @@
     if (!m) {
       reportMetricsContainer.innerHTML = '<p class="text-muted">No recorded metrics for this session.</p>';
     } else {
+      const badge = (level) => {
+        const map = {
+          typical: { cls: 'ind-pill--good', text: 'Typical' },
+          watch: { cls: 'ind-pill--warn', text: 'Watch' },
+          review: { cls: 'ind-pill--flag', text: 'Review' },
+          skipped: { cls: 'ind-pill--muted', text: 'Skipped' }
+        };
+        const cfg = map[level] || map.skipped;
+        return `<span class="ind-pill ${cfg.cls}">${cfg.text}</span>`;
+      };
+
+      const cptLvl = !m.cpt
+        ? 'skipped'
+        : m.cpt.omissionRate > 40 || m.cpt.commissionRate > 25
+          ? 'review'
+          : m.cpt.omissionRate > 20 || m.cpt.commissionRate > 12
+            ? 'watch'
+            : 'typical';
+
+      const huntLvl = !m.letterHunt
+        ? 'skipped'
+        : m.letterHunt.recall < 65 || m.letterHunt.accuracy < 75
+          ? 'review'
+          : m.letterHunt.recall < 85
+            ? 'watch'
+            : 'typical';
+
+      const wordLvl = !m.wordLab
+        ? 'skipped'
+        : m.wordLab.accuracy < 60
+          ? 'review'
+          : m.wordLab.accuracy < 80
+            ? 'watch'
+            : 'typical';
+
+      const seqLvl = !m.sequenceFlash
+        ? 'skipped'
+        : m.sequenceFlash.accuracy < 50
+          ? 'review'
+          : m.sequenceFlash.accuracy < 75
+            ? 'watch'
+            : 'typical';
+
+      const flexLvl = !m.flexSocial
+        ? 'skipped'
+        : m.flexSocial.switchAccuracy < 60 || m.flexSocial.socialAccuracy < 50
+          ? 'review'
+          : m.flexSocial.switchAccuracy < 80 || m.flexSocial.socialAccuracy < 75
+            ? 'watch'
+            : 'typical';
+
+      const audioLvl = !m.audioDecoding || m.audioDecoding.skipped
+        ? 'skipped'
+        : m.audioDecoding.accuracy < 60
+          ? 'review'
+          : m.audioDecoding.accuracy < 80
+            ? 'watch'
+            : 'typical';
+
+      const readLvl = !m.readingCamera || m.readingCamera.skipped
+        ? 'skipped'
+        : m.readingCamera.compAccuracy < 60 || m.readingCamera.wpm < 90
+          ? 'review'
+          : m.readingCamera.compAccuracy < 80 || m.readingCamera.wpm < 130
+            ? 'watch'
+            : 'typical';
+
       reportMetricsContainer.innerHTML = `
         <div class="report-domain-grid">
           <div class="report-domain-card">
-            <h4>1. Attention &amp; Impulsivity (Shape Match)</h4>
+            <div class="report-card-head">
+              <h4>1. Attention &amp; Impulsivity</h4>
+              ${badge(cptLvl)}
+            </div>
             <p>Omissions: <strong>${m.cpt ? m.cpt.omissionRate + '%' : '—'}</strong> &middot; Commissions: <strong>${m.cpt ? m.cpt.commissionRate + '%' : '—'}</strong></p>
-            <p>Mean RT: <strong>${m.cpt ? m.cpt.meanRT + ' ms' : '—'}</strong> &middot; RT Variability: <strong>${m.cpt ? m.cpt.rtVariability + ' ms' : '—'}</strong></p>
+            <p>Mean RT: <strong>${m.cpt ? m.cpt.meanRT + ' ms' : '—'}</strong> &middot; Variability: <strong>${m.cpt ? m.cpt.rtVariability + ' ms' : '—'}</strong></p>
           </div>
           <div class="report-domain-card">
-            <h4>2. Visual Letter Scan (Letter Hunt)</h4>
+            <div class="report-card-head">
+              <h4>2. Visual Letter Scan</h4>
+              ${badge(huntLvl)}
+            </div>
             <p>Accuracy: <strong>${m.letterHunt ? m.letterHunt.accuracy + '%' : '—'}</strong> &middot; Recall: <strong>${m.letterHunt ? m.letterHunt.recall + '%' : '—'}</strong></p>
             <p>Hits / Misses: <strong>${m.letterHunt ? m.letterHunt.hits + ' / ' + m.letterHunt.misses : '—'}</strong></p>
           </div>
           <div class="report-domain-card">
-            <h4>3. Word &amp; Orthography (Word Lab)</h4>
-            <p>Score: <strong>${m.wordLab ? m.wordLab.correct + ' / ' + m.wordLab.total + ' (' + m.wordLab.accuracy + '%)' : '—'}</strong></p>
+            <div class="report-card-head">
+              <h4>3. Word &amp; Orthography</h4>
+              ${badge(wordLvl)}
+            </div>
+            <p>Score: <strong>${m.wordLab ? m.wordLab.correct + '/' + m.wordLab.total + ' (' + m.wordLab.accuracy + '%)' : '—'}</strong></p>
             <p>Avg Response: <strong>${m.wordLab ? m.wordLab.meanRT + ' ms' : '—'}</strong></p>
           </div>
           <div class="report-domain-card">
-            <h4>4. Working Memory (Sequence Flash)</h4>
-            <p>Max Forward Span: <strong>${m.sequenceFlash ? m.sequenceFlash.maxForwardSpan : '—'}</strong> &middot; Reverse Span: <strong>${m.sequenceFlash ? m.sequenceFlash.maxReverseSpan : '—'}</strong></p>
-            <p>Round Accuracy: <strong>${m.sequenceFlash ? m.sequenceFlash.accuracy + '%' : '—'}</strong></p>
+            <div class="report-card-head">
+              <h4>4. Working Memory</h4>
+              ${badge(seqLvl)}
+            </div>
+            <p>Forward Span: <strong>${m.sequenceFlash ? m.sequenceFlash.maxForwardSpan : '—'}</strong> &middot; Reverse Span: <strong>${m.sequenceFlash ? m.sequenceFlash.maxReverseSpan : '—'}</strong></p>
+            <p>Accuracy: <strong>${m.sequenceFlash ? m.sequenceFlash.accuracy + '%' : '—'}</strong></p>
           </div>
           <div class="report-domain-card report-domain-card--wide">
-            <h4>5. Flexibility &amp; Social Cues (Rule Shift &amp; Faces)</h4>
-            <p>Rule Switch Accuracy: <strong>${m.flexSocial ? m.flexSocial.switchAccuracy + '%' : '—'}</strong> &middot; Perseverative Errors: <strong>${m.flexSocial ? m.flexSocial.perseverativeErrors : '—'}</strong> &middot; Expression Match: <strong>${m.flexSocial ? m.flexSocial.socialCorrect + '/' + m.flexSocial.socialTotal + ' (' + m.flexSocial.socialAccuracy + '%)' : '—'}</strong></p>
+            <div class="report-card-head">
+              <h4>5. Flexibility &amp; Social Cues</h4>
+              ${badge(flexLvl)}
+            </div>
+            <p>Rule Switch: <strong>${m.flexSocial ? m.flexSocial.switchAccuracy + '%' : '—'}</strong> &middot; Perseverative Errors: <strong>${m.flexSocial ? m.flexSocial.perseverativeErrors : '—'}</strong> &middot; Expressions: <strong>${m.flexSocial ? m.flexSocial.socialCorrect + '/' + m.flexSocial.socialTotal + ' (' + m.flexSocial.socialAccuracy + '%)' : '—'}</strong></p>
+          </div>
+          <div class="report-domain-card">
+            <div class="report-card-head">
+              <h4>6. Audio Decoding (Optional)</h4>
+              ${badge(audioLvl)}
+            </div>
+            ${
+              !m.audioDecoding || m.audioDecoding.skipped
+                ? '<p class="text-muted">Skipped by student / school</p>'
+                : `<p>Score: <strong>${m.audioDecoding.correct}/${m.audioDecoding.total} (${m.audioDecoding.accuracy}%)</strong></p>
+                   <p>Replays: <strong>${m.audioDecoding.replays}</strong> &middot; Avg RT: <strong>${m.audioDecoding.meanRT} ms</strong></p>`
+            }
+          </div>
+          <div class="report-domain-card">
+            <div class="report-card-head">
+              <h4>7. Reading &amp; Motion (Optional)</h4>
+              ${badge(readLvl)}
+            </div>
+            ${
+              !m.readingCamera || m.readingCamera.skipped
+                ? '<p class="text-muted">Skipped by student / school</p>'
+                : `<p>Speed: <strong>${m.readingCamera.wpm} WPM</strong> &middot; Comprehension: <strong>${m.readingCamera.compCorrect}/${m.readingCamera.compTotal}</strong></p>
+                   <p>Webcam Motion: <strong>${m.readingCamera.cameraUsed ? m.readingCamera.microevents + ' events (' + m.readingCamera.timeActivePct + '% active)' : 'Camera off'}</strong></p>`
+            }
           </div>
         </div>
       `;
