@@ -1191,3 +1191,520 @@ select {
     text-align: center;
   }
 }
+
+/* ==========================================================================
+   Interactive Visual Games (Neo-Brutalist Student Test Engine)
+   ========================================================================== */
+
+.brutal-set-pill {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  background: var(--nb-sky);
+  border: 2px solid var(--ink);
+}
+
+.game-mount {
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+.canvas-footer-note {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.game-intro-box {
+  max-width: 560px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 20px 12px;
+}
+
+.game-title {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin-bottom: 12px;
+}
+
+.game-instructions {
+  font-size: 1rem;
+  color: var(--ink-secondary);
+  margin-bottom: 24px;
+}
+
+.break-timer-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 8px 14px;
+  background: var(--nb-canvas);
+  border: 2px solid var(--ink);
+  margin-bottom: 20px;
+}
+
+.game-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.hud-pill {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.hud-pill--yellow {
+  background: var(--nb-yellow);
+}
+
+.hud-pill--mint {
+  background: var(--nb-mint);
+}
+
+.hud-pill--muted {
+  background: var(--nb-canvas);
+}
+
+/* Game 1: CPT */
+.cpt-arena {
+  display: grid;
+  grid-template-columns: 1fr 220px 1fr;
+  align-items: center;
+  gap: 16px;
+  min-height: 210px;
+  margin-bottom: 22px;
+}
+
+.cpt-stage-box {
+  width: 220px;
+  height: 190px;
+  margin: 0 auto;
+  border: 2.5px solid var(--ink);
+  background: var(--nb-canvas);
+  box-shadow: 4px 4px 0 var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cpt-shape {
+  width: 96px;
+  height: 96px;
+  border: 3px solid var(--ink);
+}
+
+.cpt-circle {
+  border-radius: 50%;
+}
+
+.cpt-square {
+  border-radius: 6px;
+}
+
+.cpt-fixation {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.cpt-ready-text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.cpt-distractor {
+  padding: 12px 14px;
+  background: var(--nb-yellow);
+  border: 2.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-align: center;
+  transform: rotate(-3deg);
+}
+
+.cpt-distractor--right {
+  background: var(--nb-sky);
+  transform: rotate(3deg);
+}
+
+.cpt-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.cpt-match-btn {
+  min-width: 260px;
+  font-size: 1.05rem;
+}
+
+.cpt-feedback {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+/* Game 2: Letter Hunt */
+.hunt-target-char {
+  font-size: 1.15rem;
+  padding: 0 4px;
+}
+
+.hunt-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(48px, 68px));
+  justify-content: center;
+  gap: 10px;
+}
+
+.hunt-cell {
+  height: 56px;
+  font-family: var(--font-mono);
+  font-size: 1.45rem;
+  font-weight: 700;
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 90ms ease, background 90ms ease;
+}
+
+.hunt-cell:hover:not(:disabled) {
+  background: #fffdf5;
+  transform: translate(-1px, -1px);
+}
+
+.hunt-cell.is-hit {
+  background: var(--nb-mint);
+  box-shadow: none;
+  transform: translate(2px, 2px);
+}
+
+.hunt-cell.is-miss {
+  background: #fecaca;
+}
+
+/* Game 3: Word Lab */
+.word-layout {
+  max-width: 660px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.word-prompt {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 22px;
+}
+
+.word-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.word-opt-btn {
+  font-family: var(--font-mono);
+  font-size: 1.12rem;
+  padding: 16px;
+}
+
+.split-strip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 18px;
+  background: var(--nb-canvas);
+  border: 2.5px solid var(--ink);
+  margin-bottom: 22px;
+}
+
+.split-char {
+  font-family: var(--font-mono);
+  font-size: 1.42rem;
+  font-weight: 700;
+  padding: 0 1px;
+}
+
+.split-gap {
+  width: 13px;
+  height: 38px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+}
+
+.split-gap::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  transform: translateX(-50%);
+  background: #d4d4d0;
+  border-radius: 2px;
+}
+
+.split-gap:hover::after {
+  background: var(--ink);
+}
+
+.split-gap.is-selected {
+  width: 26px;
+}
+
+.split-gap.is-selected::after {
+  width: 5px;
+  background: #111111;
+}
+
+.unscramble-slots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.letter-slot {
+  width: 50px;
+  height: 54px;
+  border: 2.5px solid var(--ink);
+  background: var(--nb-canvas);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.unscramble-tiles {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.tile-btn {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+}
+
+.tile-btn:disabled {
+  opacity: 0.3;
+  box-shadow: none;
+}
+
+.unscramble-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* Game 4: Sequence Flash */
+.seq-layout {
+  max-width: 420px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.seq-status {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-bottom: 18px;
+}
+
+.seq-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 84px);
+  justify-content: center;
+  gap: 12px;
+}
+
+.seq-tile {
+  width: 84px;
+  height: 84px;
+  background: #ffffff;
+  border: 2.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  cursor: pointer;
+  transition: background 120ms ease, transform 90ms ease;
+}
+
+.seq-tile.is-lit {
+  background: var(--nb-yellow);
+  transform: scale(1.04);
+}
+
+.seq-tile.is-picked {
+  background: var(--nb-mint);
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+/* Game 5: Rule Shift & Expression Match */
+.flex-layout,
+.social-layout {
+  max-width: 640px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.flex-card-stage {
+  width: 180px;
+  height: 180px;
+  margin: 12px auto 24px;
+  border: 2.5px solid var(--ink);
+  background: var(--nb-canvas);
+  box-shadow: 5px 5px 0 var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-bins {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.flex-bin-btn {
+  padding: 16px;
+  font-size: 1.08rem;
+}
+
+.social-scenario {
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  font-weight: 700;
+  line-height: 1.35;
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  background: var(--nb-canvas);
+  border: 2px solid var(--ink);
+}
+
+.emotion-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.emotion-card {
+  background: #ffffff;
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 110ms ease, background 110ms ease;
+}
+
+.emotion-card:hover {
+  background: var(--nb-yellow);
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.emotion-svg {
+  width: 72px;
+  height: 72px;
+}
+
+.emotion-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+/* Counselor Report Metrics Breakdown */
+.report-domain-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.report-domain-card {
+  padding: 14px 16px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.report-domain-card--wide {
+  grid-column: 1 / -1;
+}
+
+.report-domain-card h4 {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.report-domain-card p {
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  margin-bottom: 2px;
+}
+
+.report-disclaimer {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+@media (max-width: 680px) {
+  .cpt-arena {
+    grid-template-columns: 1fr;
+  }
+
+  .hunt-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .emotion-grid,
+  .report-domain-grid,
+  .word-options {
+    grid-template-columns: 1fr 1fr;
+  }
+}

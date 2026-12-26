@@ -180,9 +180,10 @@
 
   const activeSchoolBadge = document.getElementById('active-school-badge');
   const activeStudentName = document.getElementById('active-student-name');
+  const activeSetLabel = document.getElementById('active-set-label');
+  const testCanvasArea = document.getElementById('test-canvas-area');
   const testTimerDisplay = document.getElementById('test-timer-display');
   const testExitBtn = document.getElementById('test-exit-btn');
-  const testSubmitBtn = document.getElementById('test-submit-btn');
   const completeStudentName = document.getElementById('complete-student-name');
   const completeSchoolId = document.getElementById('complete-school-id');
   const completeNewBtn = document.getElementById('complete-new-btn');
@@ -218,7 +219,10 @@
   const reportClass = document.getElementById('report-class');
   const reportPassword = document.getElementById('report-password');
   const reportDate = document.getElementById('report-date');
+  const reportMetricsContainer = document.getElementById('report-metrics-container');
   const closeReportModalBtn = document.getElementById('close-report-modal-btn');
+
+  let activeRunner = null;
 
   /* ------------------------------------------------------------------------
      Navigation
@@ -403,10 +407,24 @@
 
     setStudentStage('test');
     startSessionTimer();
+
+    if (activeRunner) activeRunner.destroy();
+    activeRunner = new window.CogniNeevTests.TestRunner({
+      container: testCanvasArea,
+      stageLabelEl: activeSetLabel,
+      onComplete: (results) => {
+        saveStudentSubmission(results);
+      }
+    });
+    activeRunner.start();
   });
 
-  testSubmitBtn.addEventListener('click', () => {
+  function saveStudentSubmission(metrics) {
     stopTimer();
+    if (activeRunner) {
+      activeRunner.destroy();
+      activeRunner = null;
+    }
 
     const db = loadDB();
     const school = db.schools[state.studentSession.schoolId];
@@ -422,6 +440,7 @@
           day: 'numeric'
         });
         record.durationSec = state.studentSession.elapsedSec;
+        record.metrics = metrics || null;
         saveDB(db);
       }
     }
@@ -429,10 +448,15 @@
     completeStudentName.textContent = state.studentSession.studentName;
     completeSchoolId.textContent = state.studentSession.schoolId;
     setStudentStage('complete');
-  });
+  }
 
   function resetStudentSession() {
     stopTimer();
+    if (activeRunner) {
+      activeRunner.destroy();
+      activeRunner = null;
+    }
+    testCanvasArea.innerHTML = '';
     studentLoginForm.reset();
     studentLoginError.textContent = '';
     setStudentStage('login');
@@ -456,6 +480,41 @@
     reportClass.textContent = record.className || '—';
     reportPassword.textContent = record.password;
     reportDate.textContent = record.submittedAt || '—';
+
+    const m = record.metrics;
+    if (!m) {
+      reportMetricsContainer.innerHTML = '<p class="text-muted">No recorded metrics for this session.</p>';
+    } else {
+      reportMetricsContainer.innerHTML = `
+        <div class="report-domain-grid">
+          <div class="report-domain-card">
+            <h4>1. Attention &amp; Impulsivity (Shape Match)</h4>
+            <p>Omissions: <strong>${m.cpt ? m.cpt.omissionRate + '%' : '—'}</strong> &middot; Commissions: <strong>${m.cpt ? m.cpt.commissionRate + '%' : '—'}</strong></p>
+            <p>Mean RT: <strong>${m.cpt ? m.cpt.meanRT + ' ms' : '—'}</strong> &middot; RT Variability: <strong>${m.cpt ? m.cpt.rtVariability + ' ms' : '—'}</strong></p>
+          </div>
+          <div class="report-domain-card">
+            <h4>2. Visual Letter Scan (Letter Hunt)</h4>
+            <p>Accuracy: <strong>${m.letterHunt ? m.letterHunt.accuracy + '%' : '—'}</strong> &middot; Recall: <strong>${m.letterHunt ? m.letterHunt.recall + '%' : '—'}</strong></p>
+            <p>Hits / Misses: <strong>${m.letterHunt ? m.letterHunt.hits + ' / ' + m.letterHunt.misses : '—'}</strong></p>
+          </div>
+          <div class="report-domain-card">
+            <h4>3. Word &amp; Orthography (Word Lab)</h4>
+            <p>Score: <strong>${m.wordLab ? m.wordLab.correct + ' / ' + m.wordLab.total + ' (' + m.wordLab.accuracy + '%)' : '—'}</strong></p>
+            <p>Avg Response: <strong>${m.wordLab ? m.wordLab.meanRT + ' ms' : '—'}</strong></p>
+          </div>
+          <div class="report-domain-card">
+            <h4>4. Working Memory (Sequence Flash)</h4>
+            <p>Max Forward Span: <strong>${m.sequenceFlash ? m.sequenceFlash.maxForwardSpan : '—'}</strong> &middot; Reverse Span: <strong>${m.sequenceFlash ? m.sequenceFlash.maxReverseSpan : '—'}</strong></p>
+            <p>Round Accuracy: <strong>${m.sequenceFlash ? m.sequenceFlash.accuracy + '%' : '—'}</strong></p>
+          </div>
+          <div class="report-domain-card report-domain-card--wide">
+            <h4>5. Flexibility &amp; Social Cues (Rule Shift &amp; Faces)</h4>
+            <p>Rule Switch Accuracy: <strong>${m.flexSocial ? m.flexSocial.switchAccuracy + '%' : '—'}</strong> &middot; Perseverative Errors: <strong>${m.flexSocial ? m.flexSocial.perseverativeErrors : '—'}</strong> &middot; Expression Match: <strong>${m.flexSocial ? m.flexSocial.socialCorrect + '/' + m.flexSocial.socialTotal + ' (' + m.flexSocial.socialAccuracy + '%)' : '—'}</strong></p>
+          </div>
+        </div>
+      `;
+    }
+
     reportModal.classList.remove('is-hidden');
   }
 

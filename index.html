@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <div class="app-shell">
@@ -280,33 +280,24 @@
               <div class="brutal-session-meta">
                 <span class="brutal-badge brutal-badge--dark" id="active-school-badge">SCHOOL ID</span>
                 <span class="brutal-progress-text" id="active-student-name">Student</span>
+                <span class="brutal-set-pill" id="active-set-label">Set 1 of 5</span>
               </div>
 
               <div class="brutal-timer-box" aria-live="off">
-                <span class="timer-label">TIMER</span>
+                <span class="timer-label">SESSION</span>
                 <span class="timer-value" id="test-timer-display">00:00</span>
               </div>
             </div>
 
-            <!-- Test Canvas Container -->
+            <!-- Live Game Mount Container -->
             <div class="brutal-card brutal-canvas-card">
-              <div class="canvas-placeholder" id="test-canvas-area">
-                <div class="canvas-placeholder-inner">
-                  <h2>Test Area</h2>
-                  <p>
-                    The test content will be added here. Click Submit Test when finished to record your submission for the counselor.
-                  </p>
-                </div>
-              </div>
+              <div class="game-mount" id="test-canvas-area"></div>
 
               <div class="canvas-footer">
                 <button type="button" class="brutal-btn brutal-btn--white" id="test-exit-btn">
                   Exit Session
                 </button>
-
-                <button type="button" class="brutal-btn brutal-btn--yellow" id="test-submit-btn">
-                  Submit Test &rarr;
-                </button>
+                <span class="canvas-footer-note">Silent mode &middot; Keyboard &amp; Mouse</span>
               </div>
             </div>
           </div>
@@ -528,9 +519,10 @@
           </div>
         </div>
 
-        <div class="report-placeholder-box">
-          <p>Report layout will be added here.</p>
+        <div class="report-metrics-container" id="report-metrics-container">
+          <p class="text-muted">No recorded metrics for this session.</p>
         </div>
+        <p class="report-disclaimer">Early screening metrics only &mdash; not a medical diagnosis.</p>
       </div>
     </div>
 
@@ -543,6 +535,7 @@
     </footer>
   </div>
 
-  <script src="app.js?v=3"></script>
+  <script src="tests.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
