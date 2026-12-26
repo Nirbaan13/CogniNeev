@@ -397,13 +397,26 @@
     }
 
     studentLoginError.textContent = '';
-    state.studentSession.schoolId = schoolId;
-    state.studentSession.password = record.password;
-    state.studentSession.studentName = studentName;
-    state.studentSession.className = className;
+    launchStudentRunner({
+      schoolId,
+      password: record.password,
+      studentName,
+      className,
+      previewOnly: false
+    });
+  });
 
-    activeSchoolBadge.textContent = schoolId;
-    activeStudentName.textContent = `${studentName} · ${className}`;
+  function launchStudentRunner(cfg) {
+    state.studentSession.schoolId = cfg.schoolId;
+    state.studentSession.password = cfg.password;
+    state.studentSession.studentName = cfg.studentName;
+    state.studentSession.className = cfg.className;
+    state.studentSession.previewOnly = Boolean(cfg.previewOnly);
+
+    activeSchoolBadge.textContent = cfg.previewOnly ? 'PREVIEW' : cfg.schoolId;
+    activeStudentName.textContent = cfg.previewOnly
+      ? 'Quick Try (Not Saved)'
+      : `${cfg.studentName} · ${cfg.className}`;
 
     setStudentStage('test');
     startSessionTimer();
@@ -417,7 +430,21 @@
       }
     });
     activeRunner.start();
-  });
+  }
+
+  const studentQuickTryBtn = document.getElementById('student-quick-try-btn');
+  if (studentQuickTryBtn) {
+    studentQuickTryBtn.addEventListener('click', () => {
+      studentLoginError.textContent = '';
+      launchStudentRunner({
+        schoolId: 'PREVIEW',
+        password: '',
+        studentName: 'Guest Preview',
+        className: '',
+        previewOnly: true
+      });
+    });
+  }
 
   function saveStudentSubmission(metrics) {
     stopTimer();
@@ -426,27 +453,31 @@
       activeRunner = null;
     }
 
-    const db = loadDB();
-    const school = db.schools[state.studentSession.schoolId];
-    if (school) {
-      const record = school.records.find((r) => r.password === state.studentSession.password);
-      if (record) {
-        record.studentName = state.studentSession.studentName;
-        record.className = state.studentSession.className;
-        record.status = 'Completed';
-        record.submittedAt = new Date().toLocaleDateString(undefined, {
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric'
-        });
-        record.durationSec = state.studentSession.elapsedSec;
-        record.metrics = metrics || null;
-        saveDB(db);
+    if (!state.studentSession.previewOnly) {
+      const db = loadDB();
+      const school = db.schools[state.studentSession.schoolId];
+      if (school) {
+        const record = school.records.find((r) => r.password === state.studentSession.password);
+        if (record) {
+          record.studentName = state.studentSession.studentName;
+          record.className = state.studentSession.className;
+          record.status = 'Completed';
+          record.submittedAt = new Date().toLocaleDateString(undefined, {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          });
+          record.durationSec = state.studentSession.elapsedSec;
+          record.metrics = metrics || null;
+          saveDB(db);
+        }
       }
     }
 
     completeStudentName.textContent = state.studentSession.studentName;
-    completeSchoolId.textContent = state.studentSession.schoolId;
+    completeSchoolId.textContent = state.studentSession.previewOnly
+      ? 'Not Saved'
+      : state.studentSession.schoolId;
     setStudentStage('complete');
   }
 
@@ -795,7 +826,16 @@
      Initial Route Sync
      ------------------------------------------------------------------------ */
   const initialHash = window.location.hash.replace('#', '');
-  if (views[initialHash]) {
+  if (initialHash === 'try') {
+    setActiveView('student');
+    launchStudentRunner({
+      schoolId: 'PREVIEW',
+      password: '',
+      studentName: 'Guest Preview',
+      className: '',
+      previewOnly: true
+    });
+  } else if (views[initialHash]) {
     setActiveView(initialHash);
   }
 })();
